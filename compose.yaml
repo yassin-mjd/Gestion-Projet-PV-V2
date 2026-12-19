@@ -1,0 +1,9 @@
+services:
+  users-service:
+    build:
+      context: ./Users-Service
+      dockerfile: Dockerfile
+    image: users-service:local
+    container_name: users-service
+    ports:
+      - "8080:8080"
