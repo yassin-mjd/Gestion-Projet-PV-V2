@@ -38,6 +38,7 @@ public class CustomerRequest {
         private String description;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
         private RequestStatus status = RequestStatus.SUBMITTED;
     @CreatedDate
     @Column(nullable = false, updatable = false)
