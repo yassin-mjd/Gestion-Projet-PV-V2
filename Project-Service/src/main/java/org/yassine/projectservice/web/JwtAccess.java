@@ -26,6 +26,14 @@ final class JwtAccess {
         return hasRole(jwt, "PROJECT_MANAGER");
     }
 
+    static boolean isClient(Jwt jwt) {
+        return hasRole(jwt, "CLIENT");
+    }
+
+    static boolean isTechnician(Jwt jwt) {
+        return hasRole(jwt, "TECHNICIAN");
+    }
+
     static Long userId(Jwt jwt) {
         try {
             return Long.valueOf(jwt.getSubject());

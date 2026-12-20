@@ -29,15 +29,18 @@ public class ProjectService {
     private final ProjectRepository repository;
     private final CommercialQuoteClient commercialQuoteClient;
     private final RequestStatusClient requestStatusClient;
+    private final ProjectPlanningService planningService;
 
     public ProjectService(
             ProjectRepository repository,
             CommercialQuoteClient commercialQuoteClient,
-            RequestStatusClient requestStatusClient
+            RequestStatusClient requestStatusClient,
+            ProjectPlanningService planningService
     ) {
         this.repository = repository;
         this.commercialQuoteClient = commercialQuoteClient;
         this.requestStatusClient = requestStatusClient;
+        this.planningService = planningService;
     }
 
     public ProjectResponse createFromAcceptedQuote(
@@ -147,6 +150,9 @@ public class ProjectService {
                     HttpStatus.BAD_REQUEST,
                     "Cette transition de statut n'est pas autorisée."
             );
+        }
+        if (newStatus == ProjectStatus.COMPLETED) {
+            planningService.requireReadyToClose(projectId);
         }
 
         if (newStatus == ProjectStatus.IN_PROGRESS && project.getStartedAt() == null) {
