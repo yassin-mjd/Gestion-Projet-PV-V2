@@ -13,9 +13,20 @@ final class JwtAccess {
     }
 
     static boolean isStaff(Jwt jwt) {
+        return isAdmin(jwt) || isProjectManager(jwt);
+    }
+
+    static boolean isAdmin(Jwt jwt) {
+        return hasRole(jwt, "ADMIN");
+    }
+
+    static boolean isProjectManager(Jwt jwt) {
+        return hasRole(jwt, "PROJECT_MANAGER");
+    }
+
+    private static boolean hasRole(Jwt jwt, String role) {
         List<String> roles = jwt.getClaimAsStringList("roles");
-        return roles != null
-                && (roles.contains("ADMIN") || roles.contains("PROJECT_MANAGER"));
+        return roles != null && roles.contains(role);
     }
 
     static void requireClientOwnership(Long ownerClientId, Jwt jwt) {

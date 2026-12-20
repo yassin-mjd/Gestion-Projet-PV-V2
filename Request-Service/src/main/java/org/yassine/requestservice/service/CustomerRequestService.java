@@ -90,4 +90,91 @@ public class CustomerRequestService {
 
         return CustomerRequestResponse.from(request);
     }
+
+    public CustomerRequestResponse changeStatus(
+            @NotNull @Positive Long requestId,
+            @NotNull RequestStatus newStatus,
+            @NotNull @Positive Long actorId,
+            boolean admin,
+            boolean projectManager
+    ) {
+        CustomerRequest request = getRequest(requestId);
+        RequestStatus currentStatus = request.getStatus();
+
+        if (!isAllowedTransition(currentStatus, newStatus)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cette transition de statut n'est pas autorisée."
+            );
+        }
+
+        if (newStatus == RequestStatus.ASSIGNED_TO_PROJECT_MANAGER) {
+            if (!projectManager) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Seul un chef de projet peut s'assigner une demande."
+                );
+            }
+            request.setAssignedProjectManagerId(actorId);
+        } else if (!admin
+                && request.getAssignedProjectManagerId() != null
+                && !request.getAssignedProjectManagerId().equals(actorId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Cette demande est assignée à un autre chef de projet."
+            );
+        }
+
+        request.setStatus(newStatus);
+        return CustomerRequestResponse.from(repository.save(request));
+    }
+
+    public CustomerRequestResponse cancelByClient(
+            @NotNull @Positive Long requestId,
+            @NotNull @Positive Long clientId
+    ) {
+        CustomerRequest request = getRequest(requestId);
+
+        if (!request.getClientId().equals(clientId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Vous ne pouvez pas annuler cette demande."
+            );
+        }
+        if (request.getStatus() != RequestStatus.SUBMITTED) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Une demande peut être annulée par son client seulement avant son traitement."
+            );
+        }
+
+        request.setStatus(RequestStatus.CANCELLED);
+        return CustomerRequestResponse.from(repository.save(request));
+    }
+
+    private CustomerRequest getRequest(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Demande introuvable."
+                ));
+    }
+
+    private boolean isAllowedTransition(RequestStatus current, RequestStatus next) {
+        return switch (current) {
+            case SUBMITTED -> next == RequestStatus.ASSIGNED_TO_PROJECT_MANAGER
+                    || next == RequestStatus.CANCELLED;
+            case ASSIGNED_TO_PROJECT_MANAGER -> next == RequestStatus.TECHNICAL_STUDY_IN_PROGRESS
+                    || next == RequestStatus.SITE_VISIT_SCHEDULED
+                    || next == RequestStatus.CANCELLED;
+            case TECHNICAL_STUDY_IN_PROGRESS -> next == RequestStatus.SITE_VISIT_SCHEDULED
+                    || next == RequestStatus.TECHNICAL_STUDY_COMPLETED
+                    || next == RequestStatus.CANCELLED;
+            case SITE_VISIT_SCHEDULED -> next == RequestStatus.TECHNICAL_STUDY_IN_PROGRESS
+                    || next == RequestStatus.TECHNICAL_STUDY_COMPLETED
+                    || next == RequestStatus.CANCELLED;
+            case TECHNICAL_STUDY_COMPLETED -> next == RequestStatus.CANCELLED;
+            case CANCELLED, CONVERTED_TO_PROJECT -> false;
+        };
+    }
 }

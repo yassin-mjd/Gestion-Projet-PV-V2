@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 public record CustomerRequestResponse(
         Long id,
         Long clientId,
+        Long assignedProjectManagerId,
         RequestType requestType,
         InstallationType installationType,
         String city,
@@ -23,6 +24,7 @@ public record CustomerRequestResponse(
         return new CustomerRequestResponse(
                 request.getId(),
                 request.getClientId(),
+                request.getAssignedProjectManagerId(),
                 request.getRequestType(),
                 request.getInstallationType(),
                 request.getCity(),
