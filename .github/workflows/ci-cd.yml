@@ -29,6 +29,8 @@ jobs:
           - module: Project-Service
           - module: Inventory-Service
           - module: Intervention-Service
+          - module: Discovery-Service
+          - module: Gateway-Service
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -64,6 +66,10 @@ jobs:
             image: inventory-service
           - module: Intervention-Service
             image: intervention-service
+          - module: Discovery-Service
+            image: discovery-service
+          - module: Gateway-Service
+            image: gateway-service
     permissions:
       contents: read
     steps:
@@ -104,6 +110,10 @@ jobs:
             image: inventory-service
           - module: Intervention-Service
             image: intervention-service
+          - module: Discovery-Service
+            image: discovery-service
+          - module: Gateway-Service
+            image: gateway-service
     permissions:
       contents: read
       packages: write

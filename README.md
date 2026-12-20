@@ -3,9 +3,10 @@
 Spring Boot microservices for managing solar installation and maintenance work.
 
 The backend contains identity, request, commercial, project, inventory, and
-intervention services. The services use separate PostgreSQL databases in the
-local Docker Compose stack. H2 remains available for running an individual
-service directly during development.
+intervention services, plus a Spring Cloud Gateway and Eureka discovery
+server. The business services use separate PostgreSQL databases in the local
+Docker Compose stack. H2 remains available for running an individual service
+directly during development.
 
 ## Run the backend locally
 
@@ -16,16 +17,15 @@ docker compose up --build -d
 docker compose ps
 ```
 
-The services are available on these local ports:
+The gateway is the backend entry point at `http://localhost:9999`. The Eureka
+dashboard is at `http://localhost:8761`.
+
+The local ports are:
 
 | Service | Port |
 | --- | ---: |
-| Users | 8080 |
-| Requests | 8081 |
-| Projects | 8082 |
-| Commercial | 808 |
-| Inventory | 8084 |
-| Interventions | 8085 |
+| Gateway | 9999 |
+| Discovery | 8761 |
 | PostgreSQL | 5432 |
 
 The local database password defaults to `pv-local-only`. Set

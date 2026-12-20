@@ -1,9 +1,10 @@
 # DevOps guide
 
-This repository contains six Spring Boot services. The local Compose stack
-starts each service with its own PostgreSQL database, plus persistent storage
-for identity signing keys and intervention photos. The local branch plan is
-main for releases and develop for integration.
+This repository contains six business services, a Spring Cloud Gateway, and
+an Eureka Discovery server. The local Compose stack starts each business
+service with its own PostgreSQL database, plus persistent storage for identity
+signing keys and intervention photos. The local branch plan is main for
+releases and develop for integration.
 
 ## Review and commit the feature
 
@@ -96,7 +97,7 @@ rebase, use git rebase --continue or git rebase --abort.
 ## Build and run the local stack
 
 Install and start Docker Desktop first. From the repository root, build and
-start the database and all six services:
+start the database, Discovery, Gateway, and all six business services:
 
 ~~~bash
 docker compose up --build -d
@@ -104,8 +105,9 @@ docker compose ps
 docker compose logs -f intervention-service
 ~~~
 
-The services listen on ports 8080, 8081, 8082, 808, 8084, and 8085. PostgreSQL
-listens on port 5432. Stop the containers while keeping the named volumes:
+The gateway listens on port 9999, the Eureka dashboard on 8761, and PostgreSQL
+on 5432. Requests to business services go through the gateway. Stop containers
+while keeping named volumes:
 
 ~~~bash
 docker compose down
@@ -131,8 +133,8 @@ starting Compose.
 
 ## CI/CD flow
 
-GitHub Actions runs Maven verification and builds each of the six service
-images for pull requests and pushes to main or develop. A push to main or a
+GitHub Actions runs Maven verification and builds all service images for pull
+requests and pushes to main or develop. A push to main or a
 v* tag also publishes each image to GitHub Container Registry (GHCR), under a
 service-specific package name. The workflow grants GITHUB_TOKEN packages:
 write permission only to the publish job.

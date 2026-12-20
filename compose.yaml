@@ -3,6 +3,8 @@ x-postgres-client-env: &postgres-client-env
   SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-pv-local-only}
   SPRING_H2_CONSOLE_ENABLED: "false"
   SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_CLOUD_DISCOVERY_ENABLED: "true"
+  EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
 
 services:
   postgres:
@@ -24,6 +26,33 @@ services:
       timeout: 5s
       retries: 12
 
+  discovery-service:
+    build:
+      context: ./Discovery-Service
+      dockerfile: Dockerfile
+    image: discovery-service:local
+    container_name: discovery-service
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+
+  gateway-service:
+    build:
+      context: ./Gateway-Service
+      dockerfile: Dockerfile
+    image: gateway-service:local
+    container_name: gateway-service
+    restart: unless-stopped
+    depends_on:
+      discovery-service:
+        condition: service_started
+    ports:
+      - "9999:9999"
+    environment:
+      SPRING_CLOUD_DISCOVERY_ENABLED: "true"
+      EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: gateway-service
+
   users-service:
     build:
       context: ./Users-Service
@@ -34,11 +63,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "8080:8080"
+      discovery-service:
+        condition: service_started
     environment:
       <<: *postgres-client-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/users_db
+      EUREKA_INSTANCE_HOSTNAME: users-service
       JWT_PRIVATE_KEY_PATH: /app/data/jwt/private-key.pem
       JWT_PUBLIC_KEY_PATH: /app/data/jwt/public-key.pem
     volumes:
@@ -54,11 +84,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "8081:8081"
+      discovery-service:
+        condition: service_started
     environment:
       <<: *postgres-client-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/request_db
+      EUREKA_INSTANCE_HOSTNAME: request-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
 
   project-service:
@@ -71,11 +102,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "8082:8082"
+      discovery-service:
+        condition: service_started
     environment:
       <<: *postgres-client-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/project_db
+      EUREKA_INSTANCE_HOSTNAME: project-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
       COMMERCIAL_SERVICE_URL: http://commercial-service:808
       REQUEST_SERVICE_URL: http://request-service:8081
@@ -91,11 +123,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "808:808"
+      discovery-service:
+        condition: service_started
     environment:
       <<: *postgres-client-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/commercial_db
+      EUREKA_INSTANCE_HOSTNAME: commercial-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
       REQUEST_SERVICE_URL: http://request-service:8081
 
@@ -109,11 +142,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "8084:8084"
+      discovery-service:
+        condition: service_started
     environment:
       <<: *postgres-client-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventory_db
+      EUREKA_INSTANCE_HOSTNAME: inventory-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
       INTERVENTION_SERVICE_URL: http://intervention-service:8085
 
@@ -127,11 +161,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    ports:
-      - "8085:8085"
+      discovery-service:
+        condition: service_started
     environment:
       <<: *postgres-client-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/intervention_db
+      EUREKA_INSTANCE_HOSTNAME: intervention-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
       PROJECT_SERVICE_URL: http://project-service:8082
       INVENTORY_SERVICE_URL: http://inventory-service:8084
