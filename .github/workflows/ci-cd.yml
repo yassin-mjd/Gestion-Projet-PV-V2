@@ -1,4 +1,4 @@
-name: Users Service CI/CD
+name: Backend CI/CD
 
 on:
   pull_request:
@@ -17,8 +17,18 @@ concurrency:
 
 jobs:
   test:
-    name: Test and package
+    name: Verify ${{ matrix.module }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: Users-Service
+          - module: Request-Service
+          - module: Commercial-Service
+          - module: Project-Service
+          - module: Inventory-Service
+          - module: Intervention-Service
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -29,15 +39,31 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-          cache-dependency-path: Users-Service/pom.xml
+          cache-dependency-path: ${{ matrix.module }}/pom.xml
 
       - name: Run Maven verification
-        run: mvn -B -f Users-Service/pom.xml verify
+        run: mvn -B -f "${{ matrix.module }}/pom.xml" verify
 
   docker-build:
-    name: Build container image
+    name: Build ${{ matrix.module }} image
     needs: test
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: Users-Service
+            image: users-service
+          - module: Request-Service
+            image: request-service
+          - module: Commercial-Service
+            image: commercial-service
+          - module: Project-Service
+            image: project-service
+          - module: Inventory-Service
+            image: inventory-service
+          - module: Intervention-Service
+            image: intervention-service
     permissions:
       contents: read
     steps:
@@ -50,18 +76,34 @@ jobs:
       - name: Build image without publishing
         uses: docker/build-push-action@v7
         with:
-          context: ./Users-Service
-          file: ./Users-Service/Dockerfile
+          context: ./${{ matrix.module }}
+          file: ./${{ matrix.module }}/Dockerfile
           push: false
-          tags: users-service:ci
+          tags: ${{ matrix.image }}:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   publish:
-    name: Publish image to GitHub Container Registry
+    name: Publish ${{ matrix.module }} image
     needs: [test, docker-build]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: Users-Service
+            image: users-service
+          - module: Request-Service
+            image: request-service
+          - module: Commercial-Service
+            image: commercial-service
+          - module: Project-Service
+            image: project-service
+          - module: Inventory-Service
+            image: inventory-service
+          - module: Intervention-Service
+            image: intervention-service
     permissions:
       contents: read
       packages: write
@@ -83,7 +125,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
           tags: |
             type=ref,event=branch
             type=ref,event=tag
@@ -93,8 +135,8 @@ jobs:
       - name: Build and publish image
         uses: docker/build-push-action@v7
         with:
-          context: ./Users-Service
-          file: ./Users-Service/Dockerfile
+          context: ./${{ matrix.module }}
+          file: ./${{ matrix.module }}/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

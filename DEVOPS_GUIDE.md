@@ -1,8 +1,9 @@
-# DevOps practice for Users-Service
+# DevOps guide
 
-This repository is hosted on GitHub and contains a Spring Boot service in
-Users-Service. The local branch plan is main for releases, develop for
-integration, and feature/devops-docker-cicd for this work.
+This repository contains six Spring Boot services. The local Compose stack
+starts each service with its own PostgreSQL database, plus persistent storage
+for identity signing keys and intervention photos. The local branch plan is
+main for releases and develop for integration.
 
 ## Review and commit the feature
 
@@ -92,23 +93,25 @@ For a merge conflict, edit the marked files, stage resolutions with git add
 PATH, then run git merge --continue. Use git merge --abort to cancel. During a
 rebase, use git rebase --continue or git rebase --abort.
 
-## Build and run the container locally
+## Build and run the local stack
 
-Install and start Docker Desktop first. From the repository root:
+Install and start Docker Desktop first. From the repository root, build and
+start the database and all six services:
 
 ~~~bash
 docker compose up --build -d
 docker compose ps
-docker compose logs -f users-service
+docker compose logs -f intervention-service
 ~~~
 
-The service listens on http://localhost:8080. Stop and remove the container:
+The services listen on ports 8080, 8081, 8082, 808, 8084, and 8085. PostgreSQL
+listens on port 5432. Stop the containers while keeping the named volumes:
 
 ~~~bash
 docker compose down
 ~~~
 
-Equivalent image/container commands:
+Each service has a Dockerfile. For example, build and run Users-Service alone:
 
 ~~~bash
 docker build -t users-service:local Users-Service
@@ -121,12 +124,15 @@ docker image ls
 docker image inspect users-service:local
 ~~~
 
-The service uses an in-memory H2 database, so data resets when the container
-restarts.
+The Compose configuration uses separate PostgreSQL databases for the six
+services. H2 remains the default when a service is run directly with Maven.
+Override the local database password by setting `POSTGRES_PASSWORD` before
+starting Compose.
 
 ## CI/CD flow
 
-GitHub Actions runs Maven verification and builds the image for pull requests
-and pushes to main or develop. A push to main or a v* tag also publishes the
-image to GitHub Container Registry (GHCR). The workflow grants GITHUB_TOKEN
-packages: write permission only to the publish job.
+GitHub Actions runs Maven verification and builds each of the six service
+images for pull requests and pushes to main or develop. A push to main or a
+v* tag also publishes each image to GitHub Container Registry (GHCR), under a
+service-specific package name. The workflow grants GITHUB_TOKEN packages:
+write permission only to the publish job.
