@@ -41,6 +41,9 @@ public class InventoryReservation {
     @Column(nullable = false)
     private Long createdById;
 
+    @Column(nullable = false)
+    private Long projectManagerId;
+
     private Long technicianId;
 
     @Enumerated(EnumType.STRING)

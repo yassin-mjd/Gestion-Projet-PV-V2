@@ -191,6 +191,7 @@ public class InventoryService {
         InventoryReservation reservation = new InventoryReservation();
         reservation.setInterventionId(command.interventionId());
         reservation.setCreatedById(actorId);
+        reservation.setProjectManagerId(intervention.projectManagerId());
         reservation.setTechnicianId(intervention.assignedTechnicianId());
         reservation = reservationRepository.save(reservation);
 
@@ -226,7 +227,7 @@ public class InventoryService {
                 .findAllByInterventionIdOrderByCreatedAtDesc(interventionId)
                 .stream()
                 .filter(reservation -> admin
-                        || (projectManager && reservation.getCreatedById().equals(actorId))
+                        || (projectManager && reservation.getProjectManagerId().equals(actorId))
                         || actorId.equals(reservation.getTechnicianId()))
                 .map(ReservationResponse::from)
                 .toList();
@@ -241,7 +242,7 @@ public class InventoryService {
     ) {
         InventoryReservation reservation = getReservationForUpdate(reservationId);
         if (!admin
-                && !(projectManager && actorId.equals(reservation.getCreatedById()))
+                && !(projectManager && actorId.equals(reservation.getProjectManagerId()))
                 && !actorId.equals(reservation.getTechnicianId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette réservation ne vous est pas assignée.");
         }
@@ -286,10 +287,10 @@ public class InventoryService {
             boolean projectManager
     ) {
         InventoryReservation reservation = getReservationForUpdate(reservationId);
-        if (!admin && (!projectManager || !actorId.equals(reservation.getCreatedById()))) {
+        if (!admin && (!projectManager || !actorId.equals(reservation.getProjectManagerId()))) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Seul le chef de projet créateur ou un administrateur peut libérer cette réservation."
+                    "Seul le chef de projet responsable ou un administrateur peut libérer cette réservation."
             );
         }
         if (reservation.getStatus() == ReservationStatus.RELEASED) {
