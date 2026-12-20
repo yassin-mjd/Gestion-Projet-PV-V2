@@ -9,7 +9,6 @@ x-postgres-client-env: &postgres-client-env
 services:
   postgres:
     image: postgres:18
-    container_name: pv-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-pv_dev}
@@ -31,7 +30,6 @@ services:
       context: ./Discovery-Service
       dockerfile: Dockerfile
     image: discovery-service:local
-    container_name: discovery-service
     restart: unless-stopped
     ports:
       - "8761:8761"
@@ -41,7 +39,6 @@ services:
       context: ./Gateway-Service
       dockerfile: Dockerfile
     image: gateway-service:local
-    container_name: gateway-service
     restart: unless-stopped
     depends_on:
       discovery-service:
@@ -58,7 +55,6 @@ services:
       context: ./Users-Service
       dockerfile: Dockerfile
     image: users-service:local
-    container_name: users-service
     restart: unless-stopped
     depends_on:
       postgres:
@@ -82,7 +78,6 @@ services:
       context: ./Request-Service
       dockerfile: Dockerfile
     image: request-service:local
-    container_name: request-service
     restart: unless-stopped
     depends_on:
       postgres:
@@ -104,7 +99,6 @@ services:
       context: ./Project-Service
       dockerfile: Dockerfile
     image: project-service:local
-    container_name: project-service
     restart: unless-stopped
     depends_on:
       postgres:
@@ -125,7 +119,6 @@ services:
       context: ./Commercial-Service
       dockerfile: Dockerfile
     image: commercial-service:local
-    container_name: commercial-service
     restart: unless-stopped
     depends_on:
       postgres:
@@ -144,7 +137,6 @@ services:
       context: ./Inventory-Service
       dockerfile: Dockerfile
     image: inventory-service:local
-    container_name: inventory-service
     restart: unless-stopped
     depends_on:
       postgres:
@@ -163,7 +155,6 @@ services:
       context: ./Intervention-Service
       dockerfile: Dockerfile
     image: intervention-service:local
-    container_name: intervention-service
     restart: unless-stopped
     depends_on:
       postgres:
