@@ -49,6 +49,8 @@ On a fresh database, set `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL`, and
 administrator. All three values are required together; the password must be
 12 to 72 characters. Public registration creates client accounts, and an
 administrator can create and manage staff accounts through Users-Service.
+Authenticated users can read or update their profile at `/api/auth/me` and
+change their password at `/api/auth/me/password`.
 
 To follow one service's logs:
 

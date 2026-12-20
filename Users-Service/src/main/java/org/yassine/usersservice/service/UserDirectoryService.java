@@ -52,12 +52,19 @@ public class UserDirectoryService {
                     "Cette adresse e-mail est déjà utilisée."
             );
         }
+        String phoneNumber = clean(command.phoneNumber());
+        if (phoneNumber != null && repository.existsByPhoneNumber(phoneNumber)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ce numéro de téléphone est déjà utilisé."
+            );
+        }
 
         User user = new User();
         user.setName(command.name().trim());
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(command.password()));
-        user.setPhoneNumber(clean(command.phoneNumber()));
+        user.setPhoneNumber(phoneNumber);
         user.setRole(command.role());
         user.setActive(true);
         return UserResponse.from(repository.save(user));

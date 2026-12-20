@@ -13,6 +13,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    boolean existsByPhoneNumber(String phoneNumber);
+
+    boolean existsByPhoneNumberAndIdNot(String phoneNumber, Long id);
+
     List<User> findAllByOrderByNameAsc();
 
     long countByRoleAndActiveTrue(Role role);
