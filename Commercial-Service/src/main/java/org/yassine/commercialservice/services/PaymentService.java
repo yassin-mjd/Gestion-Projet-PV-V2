@@ -13,11 +13,15 @@ import org.yassine.commercialservice.entities.PaymentTerm;
 import org.yassine.commercialservice.enums.PaymentStatus;
 import org.yassine.commercialservice.enums.PaymentTermStatus;
 import org.yassine.commercialservice.enums.PaymentMethod;
+import org.yassine.commercialservice.enums.QuoteStatus;
 import org.yassine.commercialservice.repositories.PaymentRepository;
 import org.yassine.commercialservice.repositories.PaymentTermRepository;
+import org.yassine.commercialservice.web.dto.PaymentResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 @Validated
@@ -35,14 +39,44 @@ public class PaymentService {
         this.termRepository = termRepository;
     }
 
-    public Payment createPayment(
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> findByTermId(
+            @NotNull @Positive Long termId,
+            Long clientId
+    ) {
+        PaymentTerm term = getTerm(termId);
+        verifyClientOwnership(term, clientId);
+
+        return paymentRepository.findAllByPaymentTerm_IdOrderByIdAsc(termId)
+                .stream()
+                .map(PaymentResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentResponse findById(
+            @NotNull @Positive Long paymentId,
+            Long clientId
+    ) {
+        Payment payment = getPayment(paymentId);
+        verifyClientOwnership(payment.getPaymentTerm(), clientId);
+        return PaymentResponse.from(payment);
+    }
+
+    public PaymentResponse createPayment(
             @NotNull @Positive Long termId,
             @NotNull @Positive @Digits(integer = 10, fraction = 2)
             BigDecimal amount,
             @NotNull PaymentMethod method,
-            String transactionReference
+            String transactionReference,
+            Long clientId
     ) {
         PaymentTerm term = getTerm(termId);
+        verifyClientOwnership(term, clientId);
+
+        if (term.getQuote().getStatus() != QuoteStatus.ACCEPTED) {
+            throw badRequest("Le devis doit être accepté avant un paiement.");
+        }
 
         if (term.getStatus() == PaymentTermStatus.PAID
                 || term.getStatus() == PaymentTermStatus.CANCELLED) {
@@ -61,9 +95,12 @@ public class PaymentService {
             throw badRequest("Le montant dépasse le solde de l'échéance.");
         }
 
-        if (transactionReference != null
-                && !transactionReference.isBlank()
-                && paymentRepository.existsByTransactionReference(transactionReference)) {
+        String reference = transactionReference == null
+                ? null
+                : transactionReference.trim();
+        if (reference != null
+                && !reference.isEmpty()
+                && paymentRepository.existsByTransactionReference(reference)) {
             throw badRequest("Cette référence de transaction existe déjà.");
         }
 
@@ -71,13 +108,15 @@ public class PaymentService {
         payment.setPaymentTerm(term);
         payment.setAmount(amount);
         payment.setMethod(method);
-        payment.setTransactionReference(transactionReference);
+        payment.setTransactionReference(
+                reference == null || reference.isEmpty() ? null : reference
+        );
         payment.setStatus(PaymentStatus.PENDING);
 
-        return paymentRepository.save(payment);
+        return PaymentResponse.from(paymentRepository.save(payment));
     }
 
-    public Payment confirmPayment(Long paymentId, String transactionReference) {
+    public PaymentResponse confirmPayment(Long paymentId, String transactionReference) {
         Payment payment = getPayment(paymentId);
 
         if (payment.getStatus() != PaymentStatus.PENDING) {
@@ -85,7 +124,12 @@ public class PaymentService {
         }
 
         if (transactionReference != null && !transactionReference.isBlank()) {
-            payment.setTransactionReference(transactionReference);
+            String reference = transactionReference.trim();
+            if (!reference.equals(payment.getTransactionReference())
+                    && paymentRepository.existsByTransactionReference(reference)) {
+                throw badRequest("Cette référence de transaction existe déjà.");
+            }
+            payment.setTransactionReference(reference);
         }
 
         payment.setStatus(PaymentStatus.CONFIRMED);
@@ -105,10 +149,10 @@ public class PaymentService {
                 : PaymentTermStatus.PARTIALLY_PAID);
 
         termRepository.save(term);
-        return payment;
+        return PaymentResponse.from(payment);
     }
 
-    public Payment failPayment(Long paymentId) {
+    public PaymentResponse failPayment(Long paymentId) {
         Payment payment = getPayment(paymentId);
 
         if (payment.getStatus() != PaymentStatus.PENDING) {
@@ -116,7 +160,7 @@ public class PaymentService {
         }
 
         payment.setStatus(PaymentStatus.FAILED);
-        return paymentRepository.save(payment);
+        return PaymentResponse.from(paymentRepository.save(payment));
     }
 
     private PaymentTerm getTerm(Long id) {
@@ -133,6 +177,18 @@ public class PaymentService {
                         HttpStatus.NOT_FOUND,
                         "Paiement introuvable."
                 ));
+    }
+
+    private void verifyClientOwnership(PaymentTerm term, Long clientId) {
+        if (clientId != null && !Objects.equals(
+                term.getQuote().getClientId(),
+                clientId
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Vous ne pouvez pas accéder à ce paiement."
+            );
+        }
     }
 
     private ResponseStatusException badRequest(String message) {

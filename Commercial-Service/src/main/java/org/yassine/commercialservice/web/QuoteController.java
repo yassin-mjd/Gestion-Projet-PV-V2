@@ -5,18 +5,26 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.yassine.commercialservice.enums.QuoteStatus;
 import org.yassine.commercialservice.enums.QuoteType;
 import org.yassine.commercialservice.integration.RequestDetails;
 import org.yassine.commercialservice.integration.RequestServiceClient;
 import org.yassine.commercialservice.services.QuoteService;
+import org.yassine.commercialservice.web.dto.ChangeQuoteStatusRequest;
 import org.yassine.commercialservice.web.dto.CreateQuoteRequest;
 import org.yassine.commercialservice.web.dto.QuoteResponse;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/quotes")
@@ -71,5 +79,48 @@ public class QuoteController {
                 quoteType,
                 command
         );
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public QuoteResponse findById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        QuoteResponse quote = quoteService.findById(id);
+        JwtAccess.requireClientOwnership(quote.clientId(), jwt);
+        return quote;
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public List<QuoteResponse> findByClientId(
+            @RequestParam Long clientId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        JwtAccess.requireClientOwnership(clientId, jwt);
+        return quoteService.findByClientId(clientId);
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public QuoteResponse changeStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody ChangeQuoteStatusRequest command,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        if (!JwtAccess.isStaff(jwt)) {
+            QuoteResponse quote = quoteService.findById(id);
+            JwtAccess.requireClientOwnership(quote.clientId(), jwt);
+            if (command.status() != QuoteStatus.ACCEPTED
+                    && command.status() != QuoteStatus.REJECTED
+                    && command.status() != QuoteStatus.CANCELLED) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Le client peut seulement accepter, refuser ou annuler un devis."
+                );
+            }
+        }
+        return quoteService.changeStatus(id, command.status());
     }
 }
