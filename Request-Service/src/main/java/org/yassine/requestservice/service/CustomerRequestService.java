@@ -173,7 +173,8 @@ public class CustomerRequestService {
             case SITE_VISIT_SCHEDULED -> next == RequestStatus.TECHNICAL_STUDY_IN_PROGRESS
                     || next == RequestStatus.TECHNICAL_STUDY_COMPLETED
                     || next == RequestStatus.CANCELLED;
-            case TECHNICAL_STUDY_COMPLETED -> next == RequestStatus.CANCELLED;
+            case TECHNICAL_STUDY_COMPLETED -> next == RequestStatus.CANCELLED
+                    || next == RequestStatus.CONVERTED_TO_PROJECT;
             case CANCELLED, CONVERTED_TO_PROJECT -> false;
         };
     }

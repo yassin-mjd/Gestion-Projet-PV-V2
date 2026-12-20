@@ -63,6 +63,15 @@ public class QuoteController {
             );
         }
 
+        if (request.assignedProjectManagerId() != null
+                && !JwtAccess.isAdmin(jwt)
+                && !request.assignedProjectManagerId().equals(JwtAccess.userId(jwt))) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Cette demande est assignée à un autre chef de projet."
+            );
+        }
+
         if (!"TECHNICAL_STUDY_COMPLETED".equals(request.status())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

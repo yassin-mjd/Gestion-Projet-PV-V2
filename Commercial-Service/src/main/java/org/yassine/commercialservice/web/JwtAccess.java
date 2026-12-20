@@ -13,13 +13,19 @@ final class JwtAccess {
     }
 
     static boolean isStaff(Jwt jwt) {
-        List<String> roles = jwt.getClaimAsStringList("roles");
-        return roles != null
-                && (roles.contains("ADMIN") || roles.contains("PROJECT_MANAGER"));
+        return isAdmin(jwt) || hasRole(jwt, "PROJECT_MANAGER");
+    }
+
+    static boolean isAdmin(Jwt jwt) {
+        return hasRole(jwt, "ADMIN");
     }
 
     static Long clientIdFor(Jwt jwt) {
         return isStaff(jwt) ? null : userId(jwt);
+    }
+
+    static Long userId(Jwt jwt) {
+        return parseUserId(jwt);
     }
 
     static void requireClientOwnership(Long ownerClientId, Jwt jwt) {
@@ -31,7 +37,12 @@ final class JwtAccess {
         }
     }
 
-    private static Long userId(Jwt jwt) {
+    private static boolean hasRole(Jwt jwt, String role) {
+        List<String> roles = jwt.getClaimAsStringList("roles");
+        return roles != null && roles.contains(role);
+    }
+
+    private static Long parseUserId(Jwt jwt) {
         try {
             return Long.valueOf(jwt.getSubject());
         } catch (NumberFormatException | NullPointerException exception) {
