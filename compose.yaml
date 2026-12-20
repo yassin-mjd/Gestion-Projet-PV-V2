@@ -91,6 +91,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/request_db
       EUREKA_INSTANCE_HOSTNAME: request-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
+      IDENTITY_SERVICE_URL: http://users-service:8080
 
   project-service:
     build:

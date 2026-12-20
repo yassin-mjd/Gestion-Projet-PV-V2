@@ -22,4 +22,14 @@ public interface CustomerRequestRepository extends JpaRepository<CustomerRequest
             Long clientId,
             RequestStatus status
     );
+
+    List<CustomerRequest> findAllByAssignedProjectManagerIdOrStatusOrderByCreatedAtDesc(
+            Long projectManagerId,
+            RequestStatus status
+    );
+
+    List<CustomerRequest> findAllByAssignedProjectManagerIdAndStatusOrderByCreatedAtDesc(
+            Long projectManagerId,
+            RequestStatus status
+    );
 }

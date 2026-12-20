@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,6 +21,10 @@ import org.yassine.requestservice.service.CustomerRequestService;
 import org.yassine.requestservice.web.dto.CreateCustomerRequest;
 import org.yassine.requestservice.web.dto.ChangeRequestStatusRequest;
 import org.yassine.requestservice.web.dto.CustomerRequestResponse;
+import org.yassine.requestservice.web.dto.AssignProjectManagerRequest;
+import org.yassine.requestservice.web.dto.RequestStatusHistoryResponse;
+import org.yassine.requestservice.web.dto.ScheduleSiteVisitRequest;
+import org.yassine.requestservice.web.dto.TechnicalStudyRequest;
 
 import java.util.List;
 
@@ -49,8 +54,11 @@ public class CustomerRequestController {
             @RequestParam(required = false) RequestStatus status,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        if (JwtAccess.isStaff(jwt)) {
+        if (JwtAccess.isAdmin(jwt)) {
             return customerRequestService.findAll(status);
+        }
+        if (JwtAccess.isProjectManager(jwt)) {
+            return customerRequestService.findForProjectManager(JwtAccess.userId(jwt), status);
         }
         return customerRequestService.findByClientId(JwtAccess.userId(jwt), status);
     }
@@ -62,8 +70,63 @@ public class CustomerRequestController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         CustomerRequestResponse request = customerRequestService.findById(id);
-        JwtAccess.requireClientOwnership(request.clientId(), jwt);
+        JwtAccess.requireRequestAccess(request, jwt);
         return request;
+    }
+
+    @GetMapping("/{id}/history")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public List<RequestStatusHistoryResponse> getHistory(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        CustomerRequestResponse request = customerRequestService.findById(id);
+        JwtAccess.requireRequestAccess(request, jwt);
+        return customerRequestService.findHistory(id);
+    }
+
+    @PatchMapping("/{id}/assignment")
+    @PreAuthorize("hasRole('ADMIN')")
+    public CustomerRequestResponse assignProjectManager(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignProjectManagerRequest command,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return customerRequestService.assignProjectManager(
+                id,
+                command.projectManagerId(),
+                JwtAccess.userId(jwt),
+                jwt.getTokenValue(),
+                command.note()
+        );
+    }
+
+    @PutMapping("/{id}/technical-study")
+    @PreAuthorize("hasRole('PROJECT_MANAGER')")
+    public CustomerRequestResponse saveTechnicalStudy(
+            @PathVariable Long id,
+            @Valid @RequestBody TechnicalStudyRequest command,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return customerRequestService.saveTechnicalStudy(
+                id,
+                JwtAccess.userId(jwt),
+                command
+        );
+    }
+
+    @PutMapping("/{id}/site-visit")
+    @PreAuthorize("hasRole('PROJECT_MANAGER')")
+    public CustomerRequestResponse scheduleSiteVisit(
+            @PathVariable Long id,
+            @Valid @RequestBody ScheduleSiteVisitRequest command,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return customerRequestService.scheduleSiteVisit(
+                id,
+                JwtAccess.userId(jwt),
+                command
+        );
     }
 
     @PatchMapping("/{id}/status")
@@ -80,7 +143,11 @@ public class CustomerRequestController {
                         "Le client peut seulement annuler sa demande."
                 );
             }
-            return customerRequestService.cancelByClient(id, JwtAccess.userId(jwt));
+            return customerRequestService.cancelByClient(
+                    id,
+                    JwtAccess.userId(jwt),
+                    command.note()
+            );
         }
 
         return customerRequestService.changeStatus(
@@ -88,7 +155,8 @@ public class CustomerRequestController {
                 command.status(),
                 JwtAccess.userId(jwt),
                 JwtAccess.isAdmin(jwt),
-                JwtAccess.isProjectManager(jwt)
+                JwtAccess.isProjectManager(jwt),
+                command.note()
         );
     }
 }

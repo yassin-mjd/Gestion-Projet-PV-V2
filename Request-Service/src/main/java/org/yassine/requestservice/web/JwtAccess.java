@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Objects;
+import org.yassine.requestservice.web.dto.CustomerRequestResponse;
 
 final class JwtAccess {
 
@@ -36,6 +37,29 @@ final class JwtAccess {
                     "Vous ne pouvez pas accéder à cette demande."
             );
         }
+    }
+
+    static void requireRequestAccess(CustomerRequestResponse request, Jwt jwt) {
+        if (isAdmin(jwt)) {
+            return;
+        }
+        if (isProjectManager(jwt)) {
+            boolean submittedAndAvailable = request.status()
+                    == org.yassine.requestservice.enums.RequestStatus.SUBMITTED;
+            boolean assignedToCurrentManager = Objects.equals(
+                    request.assignedProjectManagerId(),
+                    userId(jwt)
+            );
+            if (submittedAndAvailable || assignedToCurrentManager) {
+                return;
+            }
+        } else if (Objects.equals(request.clientId(), userId(jwt))) {
+            return;
+        }
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Vous ne pouvez pas accéder à cette demande."
+        );
     }
 
     static Long userId(Jwt jwt) {

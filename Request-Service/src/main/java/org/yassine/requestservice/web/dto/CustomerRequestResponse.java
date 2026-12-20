@@ -6,6 +6,7 @@ import org.yassine.requestservice.enums.RequestStatus;
 import org.yassine.requestservice.enums.RequestType;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 public record CustomerRequestResponse(
         Long id,
@@ -17,6 +18,13 @@ public record CustomerRequestResponse(
         String siteAddress,
         String description,
         RequestStatus status,
+        String technicalStudyNotes,
+        BigDecimal estimatedCapacityKw,
+        BigDecimal estimatedBudget,
+        LocalDateTime technicalStudyCompletedAt,
+        LocalDateTime siteVisitScheduledAt,
+        String siteVisitAddress,
+        String siteVisitNotes,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -31,6 +39,13 @@ public record CustomerRequestResponse(
                 request.getSiteAddress(),
                 request.getDescription(),
                 request.getStatus(),
+                request.getTechnicalStudyNotes(),
+                request.getEstimatedCapacityKw(),
+                request.getEstimatedBudget(),
+                request.getTechnicalStudyCompletedAt(),
+                request.getSiteVisitScheduledAt(),
+                request.getSiteVisitAddress(),
+                request.getSiteVisitNotes(),
                 request.getCreatedAt(),
                 request.getUpdatedAt()
         );

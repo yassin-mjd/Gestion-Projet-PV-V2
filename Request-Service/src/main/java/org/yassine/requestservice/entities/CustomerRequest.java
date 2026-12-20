@@ -10,6 +10,7 @@ import org.yassine.requestservice.enums.RequestStatus;
 import org.yassine.requestservice.enums.RequestType;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 import static jakarta.persistence.GenerationType.IDENTITY;
 import static lombok.AccessLevel.PROTECTED;
@@ -40,6 +41,18 @@ public class CustomerRequest {
     @Column(nullable = false)
     @Builder.Default
         private RequestStatus status = RequestStatus.SUBMITTED;
+    @Column(length = 4000)
+        private String technicalStudyNotes;
+    @Column(precision = 10, scale = 2)
+        private BigDecimal estimatedCapacityKw;
+    @Column(precision = 14, scale = 2)
+        private BigDecimal estimatedBudget;
+        private LocalDateTime technicalStudyCompletedAt;
+        private LocalDateTime siteVisitScheduledAt;
+    @Column(length = 255)
+        private String siteVisitAddress;
+    @Column(length = 2000)
+        private String siteVisitNotes;
     @CreatedDate
     @Column(nullable = false, updatable = false)
         private LocalDateTime createdAt;
