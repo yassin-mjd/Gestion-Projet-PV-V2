@@ -9,6 +9,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 COPY --from=build --chown=10001:10001 /workspace/target/Users-Service-*.jar /app/app.jar
+RUN mkdir -p /app/data/jwt && chown -R 10001:10001 /app/data
 USER 10001:10001
 
 EXPOSE 8080

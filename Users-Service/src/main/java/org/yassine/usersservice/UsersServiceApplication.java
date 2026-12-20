@@ -15,16 +15,5 @@ public class UsersServiceApplication {
 
         SpringApplication.run(UsersServiceApplication.class, args);
     }
-    @Bean
-    public CommandLineRunner start(UserRepository userRepository) {
-        return args -> {
-            userRepository.save(User.builder()
-                    .Name("med")
-                    .Email("med@gmail.com")
-                    .Password("med9957")
-                    .Role(Role.CLIENT)
-                    .build());
-        };
-    }
 
 }

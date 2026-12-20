@@ -4,5 +4,5 @@ public enum Role {
     CLIENT,
     ADMIN,
     TECHNICIAN,
-    CHEFPROJET
+    PROJECT_MANAGER
 }
