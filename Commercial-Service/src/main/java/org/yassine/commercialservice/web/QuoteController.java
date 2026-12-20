@@ -63,6 +63,13 @@ public class QuoteController {
             );
         }
 
+        if (!"TECHNICAL_STUDY_COMPLETED".equals(request.status())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Le devis ne peut être créé qu'après la fin de l'étude technique."
+            );
+        }
+
         QuoteType quoteType;
         try {
             quoteType = QuoteType.valueOf(request.requestType());
