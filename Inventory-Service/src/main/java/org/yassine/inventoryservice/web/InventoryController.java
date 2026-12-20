@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -16,10 +17,14 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.yassine.inventoryservice.services.InventoryService;
+import org.yassine.inventoryservice.services.MaterialRequestService;
 import org.yassine.inventoryservice.web.dto.CreateInventoryItemRequest;
+import org.yassine.inventoryservice.web.dto.CreateMaterialRequest;
 import org.yassine.inventoryservice.web.dto.CreateReservationRequest;
 import org.yassine.inventoryservice.web.dto.InventoryItemResponse;
 import org.yassine.inventoryservice.web.dto.InventoryMovementResponse;
+import org.yassine.inventoryservice.web.dto.MaterialRequestDecision;
+import org.yassine.inventoryservice.web.dto.MaterialRequestResponse;
 import org.yassine.inventoryservice.web.dto.ReservationResponse;
 import org.yassine.inventoryservice.web.dto.StockReceiptRequest;
 import org.yassine.inventoryservice.web.dto.UpdateInventoryItemRequest;
@@ -31,9 +36,14 @@ import java.util.List;
 public class InventoryController {
 
     private final InventoryService inventoryService;
+    private final MaterialRequestService materialRequestService;
 
-    public InventoryController(InventoryService inventoryService) {
+    public InventoryController(
+            InventoryService inventoryService,
+            MaterialRequestService materialRequestService
+    ) {
         this.inventoryService = inventoryService;
+        this.materialRequestService = materialRequestService;
     }
 
     @PostMapping("/items")
@@ -144,6 +154,63 @@ public class InventoryController {
                 JwtAccess.userId(jwt),
                 JwtAccess.isAdmin(jwt),
                 JwtAccess.isProjectManager(jwt)
+        );
+    }
+
+    @PostMapping("/material-requests")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('TECHNICIAN')")
+    public MaterialRequestResponse createMaterialRequest(
+            @Valid @RequestBody CreateMaterialRequest command,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return materialRequestService.create(
+                command,
+                JwtAccess.userId(jwt),
+                jwt.getTokenValue()
+        );
+    }
+
+    @GetMapping("/material-requests")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    public List<MaterialRequestResponse> findMaterialRequests(
+            @RequestParam(required = false) Long interventionId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return materialRequestService.findAll(
+                interventionId,
+                JwtAccess.userId(jwt),
+                JwtAccess.isAdmin(jwt),
+                JwtAccess.isProjectManager(jwt)
+        );
+    }
+
+    @PatchMapping("/material-requests/{requestId}/approve")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    public MaterialRequestResponse approveMaterialRequest(
+            @PathVariable Long requestId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return materialRequestService.approve(
+                requestId,
+                JwtAccess.userId(jwt),
+                JwtAccess.isAdmin(jwt),
+                jwt.getTokenValue()
+        );
+    }
+
+    @PatchMapping("/material-requests/{requestId}/reject")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    public MaterialRequestResponse rejectMaterialRequest(
+            @PathVariable Long requestId,
+            @Valid @RequestBody MaterialRequestDecision command,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return materialRequestService.reject(
+                requestId,
+                JwtAccess.userId(jwt),
+                JwtAccess.isAdmin(jwt),
+                command
         );
     }
 }

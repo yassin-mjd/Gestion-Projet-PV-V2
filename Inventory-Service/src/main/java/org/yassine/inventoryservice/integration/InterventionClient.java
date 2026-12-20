@@ -62,6 +62,37 @@ public class InterventionClient {
         return intervention;
     }
 
+    public InterventionDetails verifyMaterialRequestTarget(
+            Long interventionId,
+            Long technicianId,
+            String accessToken
+    ) {
+        InterventionDetails intervention = findById(interventionId, accessToken);
+        if (!interventionId.equals(intervention.id())
+                || intervention.projectManagerId() == null
+                || intervention.assignedTechnicianId() == null
+                || intervention.status() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Intervention-Service a retourné des données d'affectation incomplètes."
+            );
+        }
+        if (!technicianId.equals(intervention.assignedTechnicianId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Seul le technicien affecté peut demander du matériel pour cette intervention."
+            );
+        }
+        if ("COMPLETED".equals(intervention.status())
+                || "CANCELLED".equals(intervention.status())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Une demande de matériel ne peut pas être créée pour une intervention terminée ou annulée."
+            );
+        }
+        return intervention;
+    }
+
     private InterventionDetails findById(Long interventionId, String accessToken) {
         try {
             InterventionDetails intervention = restClient.get()
