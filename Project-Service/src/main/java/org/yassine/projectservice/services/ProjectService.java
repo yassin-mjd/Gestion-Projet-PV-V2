@@ -13,6 +13,7 @@ import org.yassine.projectservice.enums.ProjectStatus;
 import org.yassine.projectservice.enums.ProjectType;
 import org.yassine.projectservice.integration.CommercialQuoteClient;
 import org.yassine.projectservice.integration.CommercialQuoteDetails;
+import org.yassine.projectservice.integration.CommercialPaymentTermDetails;
 import org.yassine.projectservice.integration.RequestStatusClient;
 import org.yassine.projectservice.repositories.ProjectRepository;
 import org.yassine.projectservice.web.dto.CreateProjectRequest;
@@ -187,12 +188,52 @@ public class ProjectService {
                     "Le devis doit être accepté avant la création d'un projet."
             );
         }
+        validateAdvancePayment(quote);
         try {
             ProjectType.valueOf(quote.quoteType());
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "Commercial-Service a retourné un type de devis inconnu."
+            );
+        }
+    }
+
+    private void validateAdvancePayment(CommercialQuoteDetails quote) {
+        if (!"INSTALLATION".equals(quote.quoteType())) {
+            return;
+        }
+        if (quote.paymentTerms() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Commercial-Service n'a pas retourné les échéances du devis."
+            );
+        }
+        List<CommercialPaymentTermDetails> advances = quote.paymentTerms().stream()
+                .filter(term -> "QUOTE_ACCEPTANCE".equals(term.trigger()))
+                .toList();
+        if (advances.size() != 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Le devis d'installation doit contenir une seule échéance d'avance."
+            );
+        }
+        CommercialPaymentTermDetails advance = advances.getFirst();
+        if (advance.id() == null
+                || advance.id() <= 0
+                || advance.percentage() == null
+                || advance.percentage().compareTo(new java.math.BigDecimal("20.00")) != 0
+                || advance.amount() == null
+                || advance.amount().signum() < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "L'échéance d'avance du devis est invalide."
+            );
+        }
+        if (!"PAID".equals(advance.status())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "L'avance de 20 % doit être confirmée avant la création du projet."
             );
         }
     }
