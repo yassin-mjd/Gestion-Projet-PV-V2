@@ -35,6 +35,9 @@ public class Quote {
     @Column(nullable = false, unique = true, length = 40)
     private String quoteNumber;
 
+    @Column(nullable = false, length = 3)
+    private String currency;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private QuoteType quoteType;

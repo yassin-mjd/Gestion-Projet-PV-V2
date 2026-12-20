@@ -22,6 +22,7 @@ import org.yassine.commercialservice.web.dto.QuoteResponse;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -46,6 +47,7 @@ public class QuoteService {
         quote.setClientId(clientId);
         quote.setQuoteType(quoteType);
         quote.setQuoteNumber("DV-" + UUID.randomUUID());
+        quote.setCurrency(command.currency().trim().toUpperCase(Locale.ROOT));
         quote.setValidUntil(command.validUntil());
         quote.setStatus(QuoteStatus.DRAFT);
 
