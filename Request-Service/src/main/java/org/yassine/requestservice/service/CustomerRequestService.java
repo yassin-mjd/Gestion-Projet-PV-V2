@@ -232,6 +232,15 @@ public class CustomerRequestService {
         request.setTechnicalStudyNotes(command.notes().trim());
         request.setEstimatedCapacityKw(command.estimatedCapacityKw());
         request.setEstimatedBudget(command.estimatedBudget());
+        request.setAvailableRoofAreaSqm(command.availableRoofAreaSqm());
+        request.setMonthlyConsumptionKwh(command.monthlyConsumptionKwh());
+        request.setRequestedBatteryCapacityKwh(command.requestedBatteryCapacityKwh());
+        request.setGridConnectionAvailable(command.gridConnectionAvailable());
+        request.setTechnicalConstraints(
+                command.technicalConstraints() == null || command.technicalConstraints().isBlank()
+                        ? null
+                        : command.technicalConstraints().trim()
+        );
         return CustomerRequestResponse.from(repository.save(request));
     }
 

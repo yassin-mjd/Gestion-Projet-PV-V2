@@ -2,6 +2,12 @@ package org.yassine.requestservice.web;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -13,11 +19,14 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.yassine.requestservice.enums.RequestStatus;
 import org.yassine.requestservice.service.CustomerRequestService;
+import org.yassine.requestservice.services.RequestDocumentService;
 import org.yassine.requestservice.web.dto.CreateCustomerRequest;
 import org.yassine.requestservice.web.dto.ChangeRequestStatusRequest;
 import org.yassine.requestservice.web.dto.CustomerRequestResponse;
@@ -25,17 +34,24 @@ import org.yassine.requestservice.web.dto.AssignProjectManagerRequest;
 import org.yassine.requestservice.web.dto.RequestStatusHistoryResponse;
 import org.yassine.requestservice.web.dto.ScheduleSiteVisitRequest;
 import org.yassine.requestservice.web.dto.TechnicalStudyRequest;
+import org.yassine.requestservice.web.dto.RequestDocumentResponse;
 
 import java.util.List;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/requests")
 public class CustomerRequestController {
 
     private final CustomerRequestService customerRequestService;
+    private final RequestDocumentService requestDocumentService;
 
-    public CustomerRequestController(CustomerRequestService customerRequestService) {
+    public CustomerRequestController(
+            CustomerRequestService customerRequestService,
+            RequestDocumentService requestDocumentService
+    ) {
         this.customerRequestService = customerRequestService;
+        this.requestDocumentService = requestDocumentService;
     }
 
     @PostMapping
@@ -129,6 +145,51 @@ public class CustomerRequestController {
         );
     }
 
+    @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public RequestDocumentResponse uploadDocument(
+            @PathVariable Long id,
+            @RequestPart("file") MultipartFile file,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        requireReadAccess(id, jwt);
+        return requestDocumentService.upload(id, file, JwtAccess.userId(jwt));
+    }
+
+    @GetMapping("/{id}/documents")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public List<RequestDocumentResponse> findDocuments(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        requireReadAccess(id, jwt);
+        return requestDocumentService.findAll(id);
+    }
+
+    @GetMapping("/{id}/documents/{documentId}/content")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    public ResponseEntity<Resource> downloadDocument(
+            @PathVariable Long id,
+            @PathVariable Long documentId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        requireReadAccess(id, jwt);
+        RequestDocumentService.RequestDocumentFile document =
+                requestDocumentService.download(id, documentId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(document.contentType()))
+                .contentLength(document.size())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(document.fileName(), StandardCharsets.UTF_8)
+                                .build()
+                                .toString()
+                )
+                .body(new FileSystemResource(document.path()));
+    }
+
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
     public CustomerRequestResponse changeStatus(
@@ -158,5 +219,11 @@ public class CustomerRequestController {
                 JwtAccess.isProjectManager(jwt),
                 command.note()
         );
+    }
+
+    private CustomerRequestResponse requireReadAccess(Long id, Jwt jwt) {
+        CustomerRequestResponse request = customerRequestService.findById(id);
+        JwtAccess.requireRequestAccess(request, jwt);
+        return request;
     }
 }

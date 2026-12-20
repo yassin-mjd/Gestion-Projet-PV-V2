@@ -47,6 +47,15 @@ public class CustomerRequest {
         private BigDecimal estimatedCapacityKw;
     @Column(precision = 14, scale = 2)
         private BigDecimal estimatedBudget;
+    @Column(precision = 12, scale = 2)
+        private BigDecimal availableRoofAreaSqm;
+    @Column(precision = 12, scale = 2)
+        private BigDecimal monthlyConsumptionKwh;
+    @Column(precision = 12, scale = 2)
+        private BigDecimal requestedBatteryCapacityKwh;
+        private Boolean gridConnectionAvailable;
+    @Column(length = 2000)
+        private String technicalConstraints;
         private LocalDateTime technicalStudyCompletedAt;
         private LocalDateTime siteVisitScheduledAt;
     @Column(length = 255)

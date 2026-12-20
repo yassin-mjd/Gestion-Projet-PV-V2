@@ -95,6 +95,9 @@ services:
       EUREKA_INSTANCE_HOSTNAME: request-service
       IDENTITY_JWK_SET_URI: http://users-service:8080/oauth2/jwks
       IDENTITY_SERVICE_URL: http://users-service:8080
+      REQUEST_DOCUMENT_STORAGE_DIR: /app/data/request-documents
+    volumes:
+      - request-documents:/app/data/request-documents
 
   project-service:
     build:
@@ -183,3 +186,4 @@ volumes:
   postgres-data:
   users-jwt-keys:
   intervention-photos:
+  request-documents:
