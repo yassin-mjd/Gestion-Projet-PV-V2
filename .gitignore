@@ -33,6 +33,7 @@ build/
 !**/src/test/**/build/
 
 /Users-Service/data/
+/data/
 
 ### VS Code ###
 .vscode/

@@ -6,6 +6,9 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/pom.xml" />
+        <option value="$PROJECT_DIR$/Users-Service/pom.xml" />
+        <option value="$PROJECT_DIR$/Request-Service/pom.xml" />
+        <option value="$PROJECT_DIR$/Commercial-Service/pom.xml" />
       </list>
     </option>
   </component>
