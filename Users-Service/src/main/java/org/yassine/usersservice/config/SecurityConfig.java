@@ -29,6 +29,7 @@ public class SecurityConfig {
                 .map(user -> User.withUsername(user.getEmail())
                         .password(user.getPasswordHash())
                         .roles(user.getRole().name())
+                        .disabled(!user.isActive())
                         .build())
                 .orElseThrow(() ->
                         new UsernameNotFoundException("Utilisateur introuvable.")

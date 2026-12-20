@@ -33,6 +33,12 @@ The local database password defaults to `pv-local-only`. Set
 keys, and intervention photos are stored in Docker volumes and survive a
 container restart.
 
+On a fresh database, set `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL`, and
+`INITIAL_ADMIN_PASSWORD` before starting Compose to create the first active
+administrator. All three values are required together; the password must be
+12 to 72 characters. Public registration creates client accounts, and an
+administrator can create and manage staff accounts through Users-Service.
+
 To follow one service's logs:
 
 ```sh

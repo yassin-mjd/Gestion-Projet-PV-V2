@@ -8,7 +8,8 @@ public record UserResponse(
         String name,
         String email,
         String phoneNumber,
-        Role role
+        Role role,
+        boolean active
 ) {
     public static UserResponse from(User user) {
         return new UserResponse(
@@ -16,7 +17,8 @@ public record UserResponse(
                 user.getName(),
                 user.getEmail(),
                 user.getPhoneNumber(),
-                user.getRole()
+                user.getRole(),
+                user.isActive()
         );
     }
 }

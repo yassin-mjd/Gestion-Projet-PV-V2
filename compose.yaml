@@ -71,6 +71,9 @@ services:
       EUREKA_INSTANCE_HOSTNAME: users-service
       JWT_PRIVATE_KEY_PATH: /app/data/jwt/private-key.pem
       JWT_PUBLIC_KEY_PATH: /app/data/jwt/public-key.pem
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
     volumes:
       - users-jwt-keys:/app/data/jwt
 

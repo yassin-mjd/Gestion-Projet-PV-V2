@@ -29,13 +29,13 @@ public class UserDirectoryClient {
                     .headers(headers -> headers.setBearerAuth(accessToken))
                     .retrieve()
                     .body(UserRoleResponse.class);
-            if (response == null || !userId.equals(response.userId())) {
+            if (response == null || !userId.equals(response.id())) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_GATEWAY,
                         "Users-Service a retourné une réponse invalide."
                 );
             }
-            return "PROJECT_MANAGER".equals(response.role());
+            return response.active() && "PROJECT_MANAGER".equals(response.role());
         } catch (ResourceAccessException exception) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
