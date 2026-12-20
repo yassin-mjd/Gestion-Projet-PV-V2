@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.yassine.requestservice.entities.CustomerRequest;
 import org.yassine.requestservice.enums.InstallationType;
 import org.yassine.requestservice.enums.RequestStatus;
@@ -15,6 +16,7 @@ import org.yassine.requestservice.repositories.CustomerRequestRepository;
 import java.util.List;
 
 @EnableJpaAuditing
+@EnableMethodSecurity
 @SpringBootApplication
 public class RequestServiceApplication {
 

@@ -2,6 +2,7 @@ package org.yassine.requestservice.service;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +57,23 @@ public class CustomerRequestService {
         List<CustomerRequest> requests = status == null
                 ? repository.findAllByOrderByCreatedAtDesc()
                 : repository.findAllByStatusOrderByCreatedAtDesc(status);
+
+        return requests.stream()
+                .map(CustomerRequestResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomerRequestResponse> findByClientId(
+            @NotNull @Positive Long clientId,
+            RequestStatus status
+    ) {
+        List<CustomerRequest> requests = status == null
+                ? repository.findAllByClientIdOrderByCreatedAtDesc(clientId)
+                : repository.findAllByClientIdAndStatusOrderByCreatedAtDesc(
+                        clientId,
+                        status
+                );
 
         return requests.stream()
                 .map(CustomerRequestResponse::from)
