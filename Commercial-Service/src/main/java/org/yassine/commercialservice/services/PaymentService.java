@@ -30,13 +30,16 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final PaymentTermRepository termRepository;
+    private final InvoiceService invoiceService;
 
     public PaymentService(
             PaymentRepository paymentRepository,
-            PaymentTermRepository termRepository
+            PaymentTermRepository termRepository,
+            InvoiceService invoiceService
     ) {
         this.paymentRepository = paymentRepository;
         this.termRepository = termRepository;
+        this.invoiceService = invoiceService;
     }
 
     @Transactional(readOnly = true)
@@ -117,8 +120,12 @@ public class PaymentService {
     }
 
     public PaymentResponse confirmPayment(Long paymentId, String transactionReference) {
-        Payment payment = getPayment(paymentId);
+        Payment payment = getPaymentForUpdate(paymentId);
 
+        if (payment.getStatus() == PaymentStatus.CONFIRMED) {
+            invoiceService.issueForPayment(payment);
+            return PaymentResponse.from(payment);
+        }
         if (payment.getStatus() != PaymentStatus.PENDING) {
             throw badRequest("Seul un paiement en attente peut être confirmé.");
         }
@@ -135,6 +142,7 @@ public class PaymentService {
         payment.setStatus(PaymentStatus.CONFIRMED);
         payment.setPaidAt(LocalDateTime.now());
         paymentRepository.save(payment);
+        invoiceService.issueForPayment(payment);
 
         PaymentTerm term = payment.getPaymentTerm();
         BigDecimal paid = paymentRepository
@@ -153,7 +161,7 @@ public class PaymentService {
     }
 
     public PaymentResponse failPayment(Long paymentId) {
-        Payment payment = getPayment(paymentId);
+        Payment payment = getPaymentForUpdate(paymentId);
 
         if (payment.getStatus() != PaymentStatus.PENDING) {
             throw badRequest("Seul un paiement en attente peut échouer.");
@@ -173,6 +181,14 @@ public class PaymentService {
 
     private Payment getPayment(Long id) {
         return paymentRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Paiement introuvable."
+                ));
+    }
+
+    private Payment getPaymentForUpdate(Long id) {
+        return paymentRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Paiement introuvable."
