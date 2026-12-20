@@ -162,18 +162,33 @@ public class InterventionService {
                     "Un technicien doit être affecté avant le début de l'intervention."
             );
         }
-        if (command.status() == InterventionStatus.COMPLETED
+        if ((command.status() == InterventionStatus.PENDING_VALIDATION
+                || command.status() == InterventionStatus.COMPLETED)
                 && (command.completionReport() == null || command.completionReport().isBlank())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Le compte rendu est obligatoire pour clôturer l'intervention."
             );
         }
+        if (command.status() == InterventionStatus.CORRECTION_REQUESTED
+                && (command.correctionNote() == null || command.correctionNote().isBlank())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Un commentaire est obligatoire pour demander une correction."
+            );
+        }
 
-        if (command.status() == InterventionStatus.COMPLETED) {
-            inventoryClient.consumeReservations(interventionId, accessToken);
+        if (command.status() == InterventionStatus.PENDING_VALIDATION
+                || command.status() == InterventionStatus.COMPLETED) {
             intervention.setCompletionReport(command.completionReport().trim());
             intervention.setCompletedAt(LocalDateTime.now());
+            intervention.setCorrectionNote(null);
+        } else if (command.status() == InterventionStatus.CORRECTION_REQUESTED) {
+            intervention.setCorrectionNote(command.correctionNote().trim());
+        } else if (command.status() == InterventionStatus.VALIDATED) {
+            inventoryClient.consumeReservations(interventionId, accessToken);
+            intervention.setValidatedById(actorId);
+            intervention.setValidatedAt(LocalDateTime.now());
         } else if (command.status() == InterventionStatus.CANCELLED) {
             inventoryClient.releaseReservations(interventionId, accessToken);
         }
@@ -267,12 +282,18 @@ public class InterventionService {
         }
         if (projectManager) {
             requireProjectManagerAccess(intervention, actorId, false);
+            if (next == InterventionStatus.PENDING_VALIDATION) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Seul le technicien affecté peut soumettre son compte rendu."
+                );
+            }
             return;
         }
         if (!technician || !actorId.equals(intervention.getAssignedTechnicianId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous ne pouvez pas modifier cette intervention.");
         }
-        if (next != InterventionStatus.IN_PROGRESS && next != InterventionStatus.COMPLETED) {
+        if (next != InterventionStatus.IN_PROGRESS && next != InterventionStatus.PENDING_VALIDATION) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Un technicien peut seulement démarrer ou clôturer son intervention."
@@ -300,9 +321,16 @@ public class InterventionService {
                     || next == InterventionStatus.CANCELLED;
             case SCHEDULED -> next == InterventionStatus.IN_PROGRESS
                     || next == InterventionStatus.CANCELLED;
-            case IN_PROGRESS -> next == InterventionStatus.COMPLETED
+            case IN_PROGRESS -> next == InterventionStatus.PENDING_VALIDATION
                     || next == InterventionStatus.CANCELLED;
-            case COMPLETED, CANCELLED -> false;
+            case PENDING_VALIDATION -> next == InterventionStatus.VALIDATED
+                    || next == InterventionStatus.CORRECTION_REQUESTED
+                    || next == InterventionStatus.CANCELLED;
+            case CORRECTION_REQUESTED -> next == InterventionStatus.PENDING_VALIDATION
+                    || next == InterventionStatus.CANCELLED;
+            case COMPLETED -> next == InterventionStatus.VALIDATED
+                    || next == InterventionStatus.CORRECTION_REQUESTED;
+            case VALIDATED, CANCELLED -> false;
         };
     }
 

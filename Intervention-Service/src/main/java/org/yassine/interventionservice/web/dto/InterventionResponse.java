@@ -19,8 +19,11 @@ public record InterventionResponse(
         LocalDateTime scheduledEndAt,
         InterventionStatus status,
         String completionReport,
+        String correctionNote,
         LocalDateTime startedAt,
         LocalDateTime completedAt,
+        Long validatedById,
+        LocalDateTime validatedAt,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
@@ -38,8 +41,11 @@ public record InterventionResponse(
                 intervention.getScheduledEndAt(),
                 intervention.getStatus(),
                 intervention.getCompletionReport(),
+                intervention.getCorrectionNote(),
                 intervention.getStartedAt(),
                 intervention.getCompletedAt(),
+                intervention.getValidatedById(),
+                intervention.getValidatedAt(),
                 intervention.getCreatedAt(),
                 intervention.getUpdatedAt()
         );

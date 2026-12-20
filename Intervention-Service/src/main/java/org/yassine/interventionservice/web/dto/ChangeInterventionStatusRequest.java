@@ -6,6 +6,7 @@ import org.yassine.interventionservice.enums.InterventionStatus;
 
 public record ChangeInterventionStatusRequest(
         @NotNull InterventionStatus status,
-        @Size(max = 4000) String completionReport
+        @Size(max = 4000) String completionReport,
+        @Size(max = 2000) String correctionNote
 ) {
 }

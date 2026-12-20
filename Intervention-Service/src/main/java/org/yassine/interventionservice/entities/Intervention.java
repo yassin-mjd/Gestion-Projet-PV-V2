@@ -66,9 +66,16 @@ public class Intervention {
     @Column(length = 4000)
     private String completionReport;
 
+    @Column(length = 2000)
+    private String correctionNote;
+
     private LocalDateTime startedAt;
 
     private LocalDateTime completedAt;
+
+    private Long validatedById;
+
+    private LocalDateTime validatedAt;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
