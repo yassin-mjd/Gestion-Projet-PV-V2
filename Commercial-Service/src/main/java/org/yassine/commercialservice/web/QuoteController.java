@@ -43,7 +43,7 @@ public class QuoteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_QUOTE_CREATE')")
     public QuoteResponse create(
             @Valid @RequestBody CreateQuoteRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -98,7 +98,7 @@ public class QuoteController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_QUOTE_READ_ALL', 'PERM_QUOTE_READ_OWN', 'PERM_QUOTE_MANAGE')")
     public QuoteResponse findById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -109,7 +109,7 @@ public class QuoteController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_QUOTE_READ_ALL', 'PERM_QUOTE_READ_OWN', 'PERM_QUOTE_MANAGE')")
     public List<QuoteResponse> findByClientId(
             @RequestParam Long clientId,
             @AuthenticationPrincipal Jwt jwt
@@ -119,7 +119,7 @@ public class QuoteController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_QUOTE_MANAGE', 'PERM_QUOTE_RESPOND')")
     public QuoteResponse changeStatus(
             @PathVariable Long id,
             @Valid @RequestBody ChangeQuoteStatusRequest command,

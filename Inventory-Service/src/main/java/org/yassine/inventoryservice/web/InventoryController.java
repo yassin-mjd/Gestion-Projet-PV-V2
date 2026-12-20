@@ -48,7 +48,7 @@ public class InventoryController {
 
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_CATALOG_MANAGE')")
     public InventoryItemResponse createItem(
             @Valid @RequestBody CreateInventoryItemRequest command
     ) {
@@ -56,7 +56,7 @@ public class InventoryController {
     }
 
     @GetMapping("/items")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_READ')")
     public List<InventoryItemResponse> findItems(
             @RequestParam(defaultValue = "false") boolean includeInactive,
             @RequestParam(defaultValue = "false") boolean lowStockOnly,
@@ -69,13 +69,13 @@ public class InventoryController {
     }
 
     @GetMapping("/items/{itemId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_READ')")
     public InventoryItemResponse findItem(@PathVariable Long itemId) {
         return inventoryService.findItem(itemId);
     }
 
     @PutMapping("/items/{itemId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_CATALOG_MANAGE')")
     public InventoryItemResponse updateItem(
             @PathVariable Long itemId,
             @Valid @RequestBody UpdateInventoryItemRequest command
@@ -85,7 +85,7 @@ public class InventoryController {
 
     @PostMapping("/items/{itemId}/receipts")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public InventoryItemResponse receiveStock(
             @PathVariable Long itemId,
             @Valid @RequestBody StockReceiptRequest command,
@@ -95,14 +95,14 @@ public class InventoryController {
     }
 
     @GetMapping("/items/{itemId}/movements")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_READ')")
     public List<InventoryMovementResponse> findMovements(@PathVariable Long itemId) {
         return inventoryService.findMovements(itemId);
     }
 
     @PostMapping("/reservations")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public ReservationResponse reserve(
             @Valid @RequestBody CreateReservationRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -116,7 +116,7 @@ public class InventoryController {
     }
 
     @GetMapping("/interventions/{interventionId}/reservations")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_READ')")
     public List<ReservationResponse> findReservations(
             @PathVariable Long interventionId,
             @AuthenticationPrincipal Jwt jwt
@@ -130,7 +130,7 @@ public class InventoryController {
     }
 
     @PostMapping("/reservations/{reservationId}/consume")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_RESERVATION_CONSUME')")
     public ReservationResponse consumeReservation(
             @PathVariable Long reservationId,
             @AuthenticationPrincipal Jwt jwt
@@ -144,7 +144,7 @@ public class InventoryController {
     }
 
     @PostMapping("/reservations/{reservationId}/release")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public ReservationResponse releaseReservation(
             @PathVariable Long reservationId,
             @AuthenticationPrincipal Jwt jwt
@@ -159,7 +159,7 @@ public class InventoryController {
 
     @PostMapping("/material-requests")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_MATERIAL_REQUEST_CREATE')")
     public MaterialRequestResponse createMaterialRequest(
             @Valid @RequestBody CreateMaterialRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -172,7 +172,7 @@ public class InventoryController {
     }
 
     @GetMapping("/material-requests")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_READ')")
     public List<MaterialRequestResponse> findMaterialRequests(
             @RequestParam(required = false) Long interventionId,
             @AuthenticationPrincipal Jwt jwt
@@ -186,7 +186,7 @@ public class InventoryController {
     }
 
     @PatchMapping("/material-requests/{requestId}/approve")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_MATERIAL_REQUEST_REVIEW')")
     public MaterialRequestResponse approveMaterialRequest(
             @PathVariable Long requestId,
             @AuthenticationPrincipal Jwt jwt
@@ -200,7 +200,7 @@ public class InventoryController {
     }
 
     @PatchMapping("/material-requests/{requestId}/reject")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_MATERIAL_REQUEST_REVIEW')")
     public MaterialRequestResponse rejectMaterialRequest(
             @PathVariable Long requestId,
             @Valid @RequestBody MaterialRequestDecision command,

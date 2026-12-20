@@ -56,7 +56,7 @@ public class CustomerRequestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('CLIENT')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_CREATE')")
     public CustomerRequestResponse create(
             @Valid @RequestBody CreateCustomerRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -65,7 +65,7 @@ public class CustomerRequestController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_REQUEST_READ_ALL', 'PERM_REQUEST_READ_ASSIGNED', 'PERM_REQUEST_READ_OWN')")
     public List<CustomerRequestResponse> findAll(
             @RequestParam(required = false) RequestStatus status,
             @AuthenticationPrincipal Jwt jwt
@@ -80,7 +80,7 @@ public class CustomerRequestController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_REQUEST_READ_ALL', 'PERM_REQUEST_READ_ASSIGNED', 'PERM_REQUEST_READ_OWN')")
     public CustomerRequestResponse getById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -91,7 +91,7 @@ public class CustomerRequestController {
     }
 
     @GetMapping("/{id}/history")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_REQUEST_READ_ALL', 'PERM_REQUEST_READ_ASSIGNED', 'PERM_REQUEST_READ_OWN')")
     public List<RequestStatusHistoryResponse> getHistory(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -102,7 +102,7 @@ public class CustomerRequestController {
     }
 
     @PatchMapping("/{id}/assignment")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_ASSIGN')")
     public CustomerRequestResponse assignProjectManager(
             @PathVariable Long id,
             @Valid @RequestBody AssignProjectManagerRequest command,
@@ -118,7 +118,7 @@ public class CustomerRequestController {
     }
 
     @PutMapping("/{id}/technical-study")
-    @PreAuthorize("hasRole('PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_STUDY')")
     public CustomerRequestResponse saveTechnicalStudy(
             @PathVariable Long id,
             @Valid @RequestBody TechnicalStudyRequest command,
@@ -132,7 +132,7 @@ public class CustomerRequestController {
     }
 
     @PutMapping("/{id}/site-visit")
-    @PreAuthorize("hasRole('PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_STUDY')")
     public CustomerRequestResponse scheduleSiteVisit(
             @PathVariable Long id,
             @Valid @RequestBody ScheduleSiteVisitRequest command,
@@ -147,7 +147,7 @@ public class CustomerRequestController {
 
     @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_DOCUMENTS')")
     public RequestDocumentResponse uploadDocument(
             @PathVariable Long id,
             @RequestPart("file") MultipartFile file,
@@ -158,7 +158,7 @@ public class CustomerRequestController {
     }
 
     @GetMapping("/{id}/documents")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_DOCUMENTS')")
     public List<RequestDocumentResponse> findDocuments(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -168,7 +168,7 @@ public class CustomerRequestController {
     }
 
     @GetMapping("/{id}/documents/{documentId}/content")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAuthority('PERM_REQUEST_DOCUMENTS')")
     public ResponseEntity<Resource> downloadDocument(
             @PathVariable Long id,
             @PathVariable Long documentId,
@@ -191,7 +191,7 @@ public class CustomerRequestController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_REQUEST_STATUS_MANAGE', 'PERM_REQUEST_CANCEL_OWN')")
     public CustomerRequestResponse changeStatus(
             @PathVariable Long id,
             @Valid @RequestBody ChangeRequestStatusRequest command,

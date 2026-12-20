@@ -23,13 +23,13 @@ public class InvoiceController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_INVOICE_READ_ALL', 'PERM_INVOICE_READ_OWN')")
     public List<InvoiceResponse> findAll(@AuthenticationPrincipal Jwt jwt) {
         return invoiceService.findAll(JwtAccess.clientIdFor(jwt));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_INVOICE_READ_ALL', 'PERM_INVOICE_READ_OWN')")
     public InvoiceResponse findById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -38,7 +38,7 @@ public class InvoiceController {
     }
 
     @GetMapping("/by-payment/{paymentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_INVOICE_READ_ALL', 'PERM_INVOICE_READ_OWN')")
     public InvoiceResponse findByPaymentId(
             @PathVariable Long paymentId,
             @AuthenticationPrincipal Jwt jwt

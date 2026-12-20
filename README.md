@@ -8,6 +8,11 @@ server. The business services use separate PostgreSQL databases in the local
 Docker Compose stack. H2 remains available for running an individual service
 directly during development.
 
+Authentication tokens include both the user's role and the permissions
+derived from that role. Services enforce those permission authorities on their
+own endpoints and still check record ownership and assignments in the service
+layer.
+
 Each business service runs its own versioned Flyway migrations at startup.
 Hibernate validates the schema after migrations. Existing non-empty local
 databases are baselined at version 0 so the tracked migrations can add the

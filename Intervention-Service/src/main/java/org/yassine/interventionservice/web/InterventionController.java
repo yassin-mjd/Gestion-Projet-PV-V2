@@ -53,7 +53,7 @@ public class InterventionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INTERVENTION_CREATE')")
     public InterventionResponse create(
             @Valid @RequestBody CreateInterventionRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -66,7 +66,7 @@ public class InterventionController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_INTERVENTION_READ_ALL', 'PERM_INTERVENTION_READ_ASSIGNED')")
     public List<InterventionResponse> findAll(
             @RequestParam(required = false) InterventionStatus status,
             @AuthenticationPrincipal Jwt jwt
@@ -81,7 +81,7 @@ public class InterventionController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_INTERVENTION_READ_ALL', 'PERM_INTERVENTION_READ_ASSIGNED')")
     public InterventionResponse findById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -92,7 +92,7 @@ public class InterventionController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INTERVENTION_UPDATE')")
     public InterventionResponse update(
             @PathVariable Long id,
             @Valid @RequestBody UpdateInterventionRequest command,
@@ -108,7 +108,7 @@ public class InterventionController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INTERVENTION_STATUS_UPDATE')")
     public InterventionResponse changeStatus(
             @PathVariable Long id,
             @Valid @RequestBody ChangeInterventionStatusRequest command,
@@ -127,7 +127,7 @@ public class InterventionController {
 
     @PostMapping(value = "/{id}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_INTERVENTION_PHOTO_UPLOAD')")
     public InterventionPhotoResponse uploadPhoto(
             @PathVariable Long id,
             @RequestPart("file") MultipartFile file,
@@ -144,7 +144,7 @@ public class InterventionController {
     }
 
     @GetMapping("/{id}/photos")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_INTERVENTION_READ_ALL', 'PERM_INTERVENTION_READ_ASSIGNED')")
     public List<InterventionPhotoResponse> findPhotos(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -159,7 +159,7 @@ public class InterventionController {
     }
 
     @GetMapping("/{id}/photos/{photoId}/content")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_INTERVENTION_READ_ALL', 'PERM_INTERVENTION_READ_ASSIGNED')")
     public ResponseEntity<Resource> downloadPhoto(
             @PathVariable Long id,
             @PathVariable Long photoId,

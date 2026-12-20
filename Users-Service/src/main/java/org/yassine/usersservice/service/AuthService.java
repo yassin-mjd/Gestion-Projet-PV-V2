@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.yassine.usersservice.entities.User;
 import org.yassine.usersservice.enums.Role;
 import org.yassine.usersservice.repository.UserRepository;
+import org.yassine.usersservice.security.RolePermissions;
 import org.yassine.usersservice.web.dto.AuthResponse;
 import org.yassine.usersservice.web.dto.LoginRequest;
 import org.yassine.usersservice.web.dto.RegisterRequest;
@@ -110,6 +111,7 @@ public class AuthService {
                 .expiresAt(now.plusSeconds(expiresIn))
                 .subject(user.getId().toString())
                 .claim("roles", List.of(user.getRole().name()))
+                .claim("permissions", RolePermissions.forRole(user.getRole()))
                 .build();
 
         JwsHeader header = JwsHeader

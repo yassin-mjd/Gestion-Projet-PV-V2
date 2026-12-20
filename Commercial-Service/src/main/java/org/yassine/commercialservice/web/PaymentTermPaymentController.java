@@ -29,7 +29,7 @@ public class PaymentTermPaymentController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_PAYMENT_READ_ALL', 'PERM_PAYMENT_READ_OWN')")
     public List<PaymentResponse> findByTermId(
             @PathVariable Long termId,
             @AuthenticationPrincipal Jwt jwt
@@ -39,7 +39,7 @@ public class PaymentTermPaymentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_PAYMENT_CREATE', 'PERM_PAYMENT_READ_ALL')")
     public PaymentResponse create(
             @PathVariable Long termId,
             @Valid @RequestBody CreatePaymentRequest command,

@@ -32,7 +32,7 @@ public class ProjectController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_CREATE')")
     public ProjectResponse create(
             @Valid @RequestBody CreateProjectRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -45,7 +45,7 @@ public class ProjectController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_PROJECT_READ_ALL', 'PERM_PROJECT_READ_ASSIGNED', 'PERM_PROJECT_READ_OWN')")
     public List<ProjectResponse> findAll(@AuthenticationPrincipal Jwt jwt) {
         if (JwtAccess.isAdmin(jwt)) {
             return projectService.findAll();
@@ -57,7 +57,7 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_PROJECT_READ_ALL', 'PERM_PROJECT_READ_ASSIGNED', 'PERM_PROJECT_READ_OWN')")
     public ProjectResponse findById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -68,7 +68,7 @@ public class ProjectController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('PERM_PROJECT_CLOSE', 'PERM_PROJECT_PLAN')")
     public ProjectResponse changeStatus(
             @PathVariable Long id,
             @Valid @RequestBody ChangeProjectStatusRequest command,

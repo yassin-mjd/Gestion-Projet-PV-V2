@@ -25,7 +25,7 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT')")
+    @PreAuthorize("hasAnyAuthority('PERM_PAYMENT_READ_ALL', 'PERM_PAYMENT_READ_OWN')")
     public PaymentResponse findById(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt
@@ -34,7 +34,7 @@ public class PaymentController {
     }
 
     @PatchMapping("/{id}/confirm")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PAYMENT_CONFIRM')")
     public PaymentResponse confirm(
             @PathVariable Long id,
             @Valid @RequestBody(required = false) ConfirmPaymentRequest command
@@ -46,7 +46,7 @@ public class PaymentController {
     }
 
     @PatchMapping("/{id}/fail")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PAYMENT_CONFIRM')")
     public PaymentResponse fail(@PathVariable Long id) {
         return paymentService.failPayment(id);
     }

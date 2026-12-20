@@ -31,26 +31,26 @@ public class UserDirectoryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_MANAGE')")
     public List<UserResponse> findAll() {
         return userDirectoryService.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_MANAGE')")
     public UserResponse findById(@PathVariable Long id) {
         return userDirectoryService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_MANAGE')")
     public UserResponse create(@Valid @RequestBody CreateManagedUserRequest command) {
         return userDirectoryService.create(command);
     }
 
     @PatchMapping("/{id}/role")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_MANAGE')")
     public UserResponse changeRole(
             @PathVariable Long id,
             @Valid @RequestBody ChangeUserRoleRequest command
@@ -59,7 +59,7 @@ public class UserDirectoryController {
     }
 
     @PatchMapping("/{id}/active")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_USER_MANAGE')")
     public UserResponse changeActive(
             @PathVariable Long id,
             @Valid @RequestBody ChangeUserActiveRequest command
@@ -68,7 +68,7 @@ public class UserDirectoryController {
     }
 
     @GetMapping("/{id}/role")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('PERM_USER_MANAGE', 'PERM_USER_DIRECTORY_READ')")
     public UserRoleResponse findRole(@PathVariable Long id) {
         UserResponse user = userDirectoryService.findById(id);
         return new UserRoleResponse(user.id(), user.role(), user.active());

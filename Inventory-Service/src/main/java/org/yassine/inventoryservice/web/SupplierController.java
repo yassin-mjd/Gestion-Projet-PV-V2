@@ -33,7 +33,7 @@ public class SupplierController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public List<SupplierResponse> findAll(
             @RequestParam(defaultValue = "false") boolean includeInactive,
             @AuthenticationPrincipal Jwt jwt
@@ -49,13 +49,13 @@ public class SupplierController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_CATALOG_MANAGE')")
     public SupplierResponse create(@Valid @RequestBody CreateSupplierRequest command) {
         return supplierService.create(command);
     }
 
     @PutMapping("/{supplierId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_CATALOG_MANAGE')")
     public SupplierResponse update(
             @PathVariable Long supplierId,
             @Valid @RequestBody UpdateSupplierRequest command

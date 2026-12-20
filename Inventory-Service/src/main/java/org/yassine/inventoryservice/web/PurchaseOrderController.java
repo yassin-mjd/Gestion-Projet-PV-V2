@@ -32,20 +32,20 @@ public class PurchaseOrderController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public List<PurchaseOrderResponse> findAll() {
         return purchaseOrderService.findAll();
     }
 
     @GetMapping("/{orderId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public PurchaseOrderResponse findById(@PathVariable Long orderId) {
         return purchaseOrderService.findById(orderId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public PurchaseOrderResponse create(
             @Valid @RequestBody CreatePurchaseOrderRequest command,
             @AuthenticationPrincipal Jwt jwt
@@ -54,7 +54,7 @@ public class PurchaseOrderController {
     }
 
     @PatchMapping("/{orderId}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public PurchaseOrderResponse changeStatus(
             @PathVariable Long orderId,
             @Valid @RequestBody ChangePurchaseOrderStatusRequest command
@@ -63,7 +63,7 @@ public class PurchaseOrderController {
     }
 
     @PostMapping("/{orderId}/receipts")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_INVENTORY_MANAGE')")
     public PurchaseOrderResponse receiveLine(
             @PathVariable Long orderId,
             @Valid @RequestBody ReceivePurchaseOrderLineRequest command,

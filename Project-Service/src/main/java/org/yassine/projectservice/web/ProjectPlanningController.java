@@ -39,7 +39,7 @@ public class ProjectPlanningController {
 
     @PostMapping("/tasks")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_PLAN')")
     public ProjectTaskResponse createTask(
             @PathVariable Long projectId,
             @Valid @RequestBody CreateProjectTaskRequest command,
@@ -55,7 +55,7 @@ public class ProjectPlanningController {
     }
 
     @GetMapping("/tasks")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_PROJECT_READ_ALL', 'PERM_PROJECT_READ_ASSIGNED', 'PERM_PROJECT_READ_OWN')")
     public List<ProjectTaskResponse> findTasks(
             @PathVariable Long projectId,
             @AuthenticationPrincipal Jwt jwt
@@ -71,7 +71,7 @@ public class ProjectPlanningController {
     }
 
     @PutMapping("/tasks/{taskId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_PLAN')")
     public ProjectTaskResponse updateTask(
             @PathVariable Long projectId,
             @PathVariable Long taskId,
@@ -89,7 +89,7 @@ public class ProjectPlanningController {
     }
 
     @PatchMapping("/tasks/{taskId}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'TECHNICIAN')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_TASK_UPDATE')")
     public ProjectTaskResponse changeTaskStatus(
             @PathVariable Long projectId,
             @PathVariable Long taskId,
@@ -109,7 +109,7 @@ public class ProjectPlanningController {
 
     @PostMapping("/milestones")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_PLAN')")
     public ProjectMilestoneResponse createMilestone(
             @PathVariable Long projectId,
             @Valid @RequestBody CreateProjectMilestoneRequest command,
@@ -124,7 +124,7 @@ public class ProjectPlanningController {
     }
 
     @GetMapping("/milestones")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_PROJECT_READ_ALL', 'PERM_PROJECT_READ_ASSIGNED', 'PERM_PROJECT_READ_OWN')")
     public List<ProjectMilestoneResponse> findMilestones(
             @PathVariable Long projectId,
             @AuthenticationPrincipal Jwt jwt
@@ -140,7 +140,7 @@ public class ProjectPlanningController {
     }
 
     @PutMapping("/milestones/{milestoneId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_PLAN')")
     public ProjectMilestoneResponse updateMilestone(
             @PathVariable Long projectId,
             @PathVariable Long milestoneId,
@@ -157,7 +157,7 @@ public class ProjectPlanningController {
     }
 
     @PatchMapping("/milestones/{milestoneId}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER')")
+    @PreAuthorize("hasAuthority('PERM_PROJECT_PLAN')")
     public ProjectMilestoneResponse changeMilestoneStatus(
             @PathVariable Long projectId,
             @PathVariable Long milestoneId,
@@ -174,7 +174,7 @@ public class ProjectPlanningController {
     }
 
     @GetMapping("/progress")
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROJECT_MANAGER', 'CLIENT', 'TECHNICIAN')")
+    @PreAuthorize("hasAnyAuthority('PERM_PROJECT_READ_ALL', 'PERM_PROJECT_READ_ASSIGNED', 'PERM_PROJECT_READ_OWN')")
     public ProjectProgressResponse getProgress(
             @PathVariable Long projectId,
             @AuthenticationPrincipal Jwt jwt
