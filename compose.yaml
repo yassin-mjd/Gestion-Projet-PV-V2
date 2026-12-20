@@ -2,7 +2,7 @@ x-postgres-client-env: &postgres-client-env
   SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-pv_dev}
   SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-pv-local-only}
   SPRING_H2_CONSOLE_ENABLED: "false"
-  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_JPA_HIBERNATE_DDL_AUTO: validate
   SPRING_CLOUD_DISCOVERY_ENABLED: "true"
   EUREKA_SERVER_URL: http://discovery-service:8761/eureka/
 

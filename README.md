@@ -8,6 +8,12 @@ server. The business services use separate PostgreSQL databases in the local
 Docker Compose stack. H2 remains available for running an individual service
 directly during development.
 
+Each business service runs its own versioned Flyway migrations at startup.
+Hibernate validates the schema after migrations. Existing non-empty local
+databases are baselined at version 0 so the tracked migrations can add the
+missing tables and columns; fresh databases apply the same migrations from
+scratch.
+
 ## Run the backend locally
 
 Start Docker Desktop, then run from the repository root:
