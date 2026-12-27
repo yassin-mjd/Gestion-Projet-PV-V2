@@ -102,12 +102,13 @@ public class CustomerRequestController {
     }
 
     @PatchMapping("/{id}/assignment")
-    @PreAuthorize("hasAuthority('PERM_REQUEST_ASSIGN')")
+    @PreAuthorize("hasAnyAuthority('PERM_REQUEST_ASSIGN', 'PERM_REQUEST_ASSIGN_SELF')")
     public CustomerRequestResponse assignProjectManager(
             @PathVariable Long id,
             @Valid @RequestBody AssignProjectManagerRequest command,
             @AuthenticationPrincipal Jwt jwt
     ) {
+        JwtAccess.requireProjectManagerAssignment(command.projectManagerId(), jwt);
         return customerRequestService.assignProjectManager(
                 id,
                 command.projectManagerId(),

@@ -39,6 +39,25 @@ final class JwtAccess {
         }
     }
 
+    static void requireProjectManagerAssignment(Long projectManagerId, Jwt jwt) {
+        if (hasPermission(jwt, "REQUEST_ASSIGN")) {
+            return;
+        }
+        if (hasPermission(jwt, "REQUEST_ASSIGN_SELF")
+                && Objects.equals(projectManagerId, userId(jwt))) {
+            return;
+        }
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Un chef de projet ne peut s'affecter qu'une demande à lui-même."
+        );
+    }
+
+    private static boolean hasPermission(Jwt jwt, String permission) {
+        List<String> permissions = jwt.getClaimAsStringList("permissions");
+        return permissions != null && permissions.contains(permission);
+    }
+
     static void requireRequestAccess(CustomerRequestResponse request, Jwt jwt) {
         if (isAdmin(jwt)) {
             return;

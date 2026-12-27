@@ -183,7 +183,7 @@ public class CustomerRequestService {
     public CustomerRequestResponse assignProjectManager(
             @NotNull @Positive Long requestId,
             @NotNull @Positive Long projectManagerId,
-            @NotNull @Positive Long adminId,
+            @NotNull @Positive Long actorId,
             String accessToken,
             String note
     ) {
@@ -208,7 +208,7 @@ public class CustomerRequestService {
                 saved,
                 RequestStatus.SUBMITTED,
                 RequestStatus.ASSIGNED_TO_PROJECT_MANAGER,
-                adminId,
+                actorId,
                 note == null || note.isBlank()
                         ? "Affectée au chef de projet " + projectManagerId + "."
                         : note.trim()
