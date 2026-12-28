@@ -34,6 +34,21 @@ class GatewayCorsConfigurationTest {
     }
 
     @Test
+    void exposesInvoiceFilenameHeaderToTheFrontend() throws Exception {
+        CorsFilter filter = new GatewayCorsConfiguration().gatewayCorsFilter(FRONTEND_ORIGIN);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/invoices/7/pdf");
+        request.addHeader("Origin", FRONTEND_ORIGIN);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(FRONTEND_ORIGIN, response.getHeader("Access-Control-Allow-Origin"));
+        assertEquals("Content-Disposition", response.getHeader("Access-Control-Expose-Headers"));
+        assertEquals(request, chain.getRequest());
+    }
+
+    @Test
     void rejectsOtherOrigins() throws Exception {
         CorsFilter filter = new GatewayCorsConfiguration().gatewayCorsFilter(FRONTEND_ORIGIN);
         MockHttpServletRequest request = new MockHttpServletRequest("OPTIONS", "/api/requests/1");
