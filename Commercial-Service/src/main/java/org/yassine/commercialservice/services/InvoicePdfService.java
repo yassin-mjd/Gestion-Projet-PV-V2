@@ -22,28 +22,30 @@ public class InvoicePdfService {
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             PDPage page = new PDPage();
             document.addPage(page);
+            PDType1Font regularFont = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+            PDType1Font boldFont = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
             try (PDPageContentStream content = new PDPageContentStream(document, page)) {
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 20,
+                writeLine(content, boldFont, 20,
                         "INVOICE", 50, 745);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 12,
+                writeLine(content, boldFont, 12,
                         invoice.invoiceNumber(), 50, 710);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                writeLine(content, regularFont, 11,
                         "Issued: " + DATE_FORMAT.format(invoice.issuedAt()), 50, 680);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                writeLine(content, regularFont, 11,
                         "Paid: " + DATE_FORMAT.format(invoice.paidAt()), 50, 660);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                writeLine(content, regularFont, 11,
                         "Client ID: " + invoice.clientId(), 50, 620);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                writeLine(content, regularFont, 11,
                         "Quote ID: " + invoice.quoteId(), 50, 600);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                writeLine(content, regularFont, 11,
                         "Payment ID: " + invoice.paymentId(), 50, 580);
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                writeLine(content, regularFont, 11,
                         "Payment method: " + invoice.paymentMethod(), 50, 560);
                 if (invoice.transactionReference() != null && !invoice.transactionReference().isBlank()) {
-                    writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11,
+                    writeLine(content, regularFont, 11,
                             "Transaction reference: " + invoice.transactionReference(), 50, 540);
                 }
-                writeLine(content, new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 14,
+                writeLine(content, boldFont, 14,
                         "Total paid: " + invoice.amount().toPlainString() + " " + invoice.currency(), 50, 490);
             }
             document.save(output);
