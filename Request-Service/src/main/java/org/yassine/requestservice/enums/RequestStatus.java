@@ -1,0 +1,11 @@
+package org.yassine.requestservice.enums;
+
+public enum RequestStatus {
+    SUBMITTED,
+    ASSIGNED_TO_PROJECT_MANAGER,
+    TECHNICAL_STUDY_IN_PROGRESS,
+    SITE_VISIT_SCHEDULED,
+    TECHNICAL_STUDY_COMPLETED,
+    CANCELLED,
+    CONVERTED_TO_PROJECT
+}
