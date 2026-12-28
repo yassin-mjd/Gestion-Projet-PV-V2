@@ -64,5 +64,27 @@ Stop the services while keeping their data:
 docker compose down
 ```
 
+## Check local startup
+
+After Compose starts, check the gateway and the route to Users Service:
+
+```sh
+curl -fsS http://localhost:9999/actuator/health
+curl -fsS http://localhost:9999/oauth2/jwks
+```
+
+The health endpoint should report `"status":"UP"`, and the second request
+should return a JSON `keys` array. The gateway can become healthy before
+Eureka has registered Users Service. If the second request fails, retry after
+startup and check the running containers and service logs.
+
+```sh
+docker compose ps
+docker compose logs --tail 100 gateway-service users-service
+```
+
+For browser access, run the [Solara frontend](https://github.com/yassin-mjd/Solara-FrontEnd)
+at `http://localhost:5173`, the gateway's default allowed origin.
+
 See [DEVOPS_GUIDE.md](DEVOPS_GUIDE.md) for the CI/CD workflow and repository
 commands.
