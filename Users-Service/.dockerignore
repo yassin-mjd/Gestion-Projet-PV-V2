@@ -1,7 +1,0 @@
-target/
-.git/
-.idea/
-.mvn/
-mvnw
-mvnw.cmd
-*.log
